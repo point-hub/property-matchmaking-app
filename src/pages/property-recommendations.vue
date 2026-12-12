@@ -56,7 +56,16 @@ onMounted(async () => {
       sort: '-match_score',
       page_size: 10,
       preferences: {
-        locations: preferenceResponse.locations,
+        locations: (preferenceResponse.locations ?? []).map(l =>
+          typeof l === 'string'
+            ? { type: 'city' as const, name: l } // old records with plain strings
+            : {
+              type: l.type,
+              name: l.name,
+              district_name: l.district_name,
+              city_name: l.city_name,
+            },
+        ),
         budget_min: preferenceResponse.budget_min,
         budget_max: preferenceResponse.budget_max,
       },
@@ -71,8 +80,27 @@ onMounted(async () => {
   }
 });
 
+const same = (a?: string, b?: string) =>
+  (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
+
 const isLocationMatched = (property: IProperty): boolean => {
-  return preference.value?.locations?.includes(property.city ?? '') ?? false;
+  return preference.value?.locations?.some(l => {
+    // old records with plain strings
+    if (typeof l === 'string') return same(property.city, l);
+
+    if (l.type === 'city') {
+      return same(property.city, l.name);
+    }
+
+    if (l.type === 'district') {
+      return same(property.district, l.name)
+        && (!l.city_name || same(property.city, l.city_name));
+    }
+
+    return same(property.village, l.name)
+      && (!l.district_name || same(property.district, l.district_name))
+      && (!l.city_name || same(property.city, l.city_name));
+  }) ?? false;
 };
 
 const isPriceMatched = (property: IProperty): boolean => {
@@ -175,9 +203,15 @@ const propertyImages = (property: IProperty): string[] => {
       <section class="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <article class="min-w-0 rounded-2xl bg-white p-5 shadow-sm">
           <p class="text-sm text-slate-500">Preferred Locations</p>
-          <p class="mt-2 break-words font-semibold">
-            {{ preference.locations?.join(', ') || 'Not specified' }}
-          </p>
+          <ul v-if="preference.locations?.length" class="mt-2 space-y-1">
+            <li
+              v-for="location in preference.locations"
+              :key="location.key"
+              class="flex flex-wrap items-center gap-2 break-words font-semibold"
+            >
+              - {{ location.label }}
+            </li>
+          </ul>
         </article>
 
         <article class="min-w-0 rounded-2xl bg-white p-5 shadow-sm">
@@ -192,14 +226,14 @@ const propertyImages = (property: IProperty): string[] => {
         <article class="min-w-0 rounded-2xl bg-white p-5 shadow-sm">
           <p class="text-sm text-slate-500">Buying Problems</p>
           <p class="mt-2 break-words font-semibold">
-            {{ preference.problems?.join(', ') || 'None specified' }}
+            {{ preference.problems?.join(', ') || '-' }}
           </p>
         </article>
 
         <article class="min-w-0 rounded-2xl bg-white p-5 shadow-sm">
           <p class="text-sm text-slate-500">Promotion Needs</p>
           <p class="mt-2 break-words font-semibold">
-            {{ preference.promos?.join(', ') || 'None specified' }}
+            {{ preference.promos?.join(', ') || '-' }}
           </p>
         </article>
       </section>
@@ -268,7 +302,7 @@ const propertyImages = (property: IProperty): string[] => {
                   :class="isLocationMatched(property) ? 'border border-green-200 bg-green-100' : 'border border-red-200 bg-red-100'"
                 >
                   <p class="mt-1 break-words text-sm">
-                    {{ [property.city].filter(Boolean).join(', ') || 'Not specified' }}
+                    {{ [property.village, property.district, property.city].filter(Boolean).join(', ') || '' }}
                   </p>
                 </div>
               </div>
@@ -408,7 +442,7 @@ const propertyImages = (property: IProperty): string[] => {
                     :class="isLocationMatched(property) ? 'bg-green-50' : 'bg-red-50'"
                   >
                     <p class="font-medium">
-                      {{ property.city }}
+                      {{ property.village }}, {{ property.district }}, {{ property.city }}
                     </p>
                   </td>
                 </tr>
