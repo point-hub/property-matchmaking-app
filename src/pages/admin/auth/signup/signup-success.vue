@@ -25,7 +25,7 @@ const props = defineProps<{
         </p>
       </div>
 
-      <router-link to="/signin">
+      <router-link to="/admin/signin">
         <base-button color="primary" class="w-full">SIGNIN</base-button>
       </router-link>
     </div>

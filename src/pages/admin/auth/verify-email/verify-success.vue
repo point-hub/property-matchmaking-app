@@ -12,7 +12,7 @@
           Thank you for verifying your email address. Your account is now
           fully activated! You can now log in and access all the features of our platform.
         </p>
-        <router-link to="/signin">
+        <router-link to="/admin/signin">
           <base-button color="primary" class="w-full">SIGNIN</base-button>
         </router-link>
       </div>

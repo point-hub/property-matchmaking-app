@@ -70,13 +70,13 @@ onMounted(() => {
   sidebarMenuStore.onChooseApp(route.path);
 
   if (authStore.hasPermission('master:module')) {
-    const masterMenu = {
-      name: 'Master',
-      submenu: [] as Array<{ name: string; path: string }>,
-    };
-    if (authStore.hasPermission('users:module')) { masterMenu.submenu?.push({ name: 'Users', path: '/admin/master/users' }); }
-    if (authStore.hasPermission('roles:module')) { masterMenu.submenu?.push({ name: 'Roles', path: '/admin/master/roles' }); }
-    appMenu.value[0]?.menu?.push(masterMenu);
+    // const masterMenu = {
+    //   name: 'Master',
+    //   submenu: [] as Array<{ name: string; path: string }>,
+    // };
+    // if (authStore.hasPermission('users:module')) { masterMenu.submenu?.push({ name: 'Users', path: '/admin/master/users' }); }
+    // if (authStore.hasPermission('roles:module')) { masterMenu.submenu?.push({ name: 'Roles', path: '/admin/master/roles' }); }
+    // appMenu.value[0]?.menu?.push(masterMenu);
   }
 
   if (authStore.hasPermission('administrator:module')) {

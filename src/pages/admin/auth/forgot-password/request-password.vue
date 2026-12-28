@@ -54,7 +54,7 @@ const onSubmit = async () => {
         Request Reset Password
       </base-button>
     </div>
-    <div class="mt-4">Remember Password ? <router-link to="/signin" class="text-blue-600">Sign In</router-link></div>
+    <div class="mt-4">Remember Password ? <router-link to="/admin/signin" class="text-blue-600">Sign In</router-link></div>
   </base-card>
   <request-password-success :email="form.data.value.email" v-else />
 </template>

@@ -96,7 +96,7 @@ const onSubmit = async () => {
       </div>
       <base-button @click="onSubmit" :is-loading="isLoading" color="primary">Reset Password</base-button>
     </div>
-    <div class="mt-4">Remember your password? <router-link to="/signin" class="text-blue-600">Sign In</router-link></div>
+    <div class="mt-4">Remember your password? <router-link to="/admin/signin" class="text-blue-600">Sign In</router-link></div>
   </base-card>
 </template>
 

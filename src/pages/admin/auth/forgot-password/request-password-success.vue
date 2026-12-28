@@ -17,7 +17,7 @@ const props = defineProps<{
         <p class="font-semibold">{{ props.email }}</p>
       </div>
 
-      <router-link to="/signin">
+      <router-link to="/admin/signin">
         <base-button color="primary" class="w-full">SIGNIN</base-button>
       </router-link>
     </div>
